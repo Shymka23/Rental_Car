@@ -1,6 +1,6 @@
 'use client';
 
-import { z } from 'zod';
+import { bookingSchema, type BookingFormValues } from '@/lib/booking-schema';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { format } from 'date-fns';
@@ -26,35 +26,6 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
-const rentalPeriodSchema = z
-  .object({
-    from: z.date().optional(),
-    to: z.date().optional(),
-  })
-  .refine(
-    (value) => value.from && value.to,
-    {
-      message: 'Please select rental period.',
-      path: ['from'],
-    },
-  )
-  .refine(
-    (value) =>
-      !value.from || !value.to || value.to.getTime() >= value.from.getTime(),
-    {
-      message: 'End date must be after start date.',
-      path: ['to'],
-    },
-  );
-
-const bookingSchema = z.object({
-  name: z.string().min(2, 'Name is required'),
-  email: z.string().email('Invalid email address'),
-  rentalPeriod: rentalPeriodSchema,
-  comment: z.string().optional(),
-});
-
-type BookingFormValues = z.infer<typeof bookingSchema>;
 
 export function BookingForm() {
   const { toast } = useToast();
